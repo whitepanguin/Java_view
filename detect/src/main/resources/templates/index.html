@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8"><title>Detect</title>
+    <style>img{max-width:100%;height:auto}</style>
+</head>
+<body>
+<h2>Detect</h2>
+<form id="fileUploadForm" enctype="multipart/form-data">
+    <p>메세지: <input type="text" name="message" value="ocr test" required></p>
+    <p>파일: <input type="file" name="file" accept="image/*" required></p>
+    <p>전처리: <input type="checkbox" name="preprocess" value="true"></p>
+    <p><button id="btn" type="button">전송</button></p>
+</form>
+
+<div id="result">결과 출력</div>
+
+<script>
+    const button = document.getElementById("btn");
+    button.addEventListener('click', async function(e){
+        e.preventDefault();
+        const form = document.getElementById("fileUploadForm");
+        const formData = new FormData(form);
+        const resultDiv = document.getElementById('result');
+        button.disabled = true;
+
+        try{
+            const resp = await fetch('http://localhost:8080/java_service', {
+                method: 'POST',
+                body: formData
+            });
+            if(!resp.ok){
+                const text = await resp.text().catch(()=> '');
+                console.error('ERROR:', resp.status, resp.statusText, text);
+                alert('fail '+resp.statusText);
+                return;
+            }
+            const data = await resp.json();
+
+            const parts = [];
+            parts.push(`<b>message:</b> ${data.message ?? ''}`);
+            parts.push(`<b>text:</b> ${data.text ?? ''}`);
+            parts.push(`<b>mean_conf:</b> ${data.mean_conf ?? ''}`);
+
+            if (Array.isArray(data.items)) {
+                const itemsHtml = data.items.map(it =>
+                    `<li>[${JSON.stringify(it.bbox)}] "${it.text}" (conf=${it.conf})</li>`).join('');
+                parts.push(`<b>items:</b><ul>${itemsHtml}</ul>`);
+            }
+            resultDiv.innerHTML = parts.join('<br>');
+
+            if (data.image) {
+                const img = document.createElement('img');
+                img.src = 'data:image/jpeg;base64,' + data.image; // JPEG
+                resultDiv.appendChild(img);
+            }
+        }catch(err){
+            console.error('ERROR:', err);
+            alert('fail ' + (err?.message || 'network error!'));
+        }finally{
+            button.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>

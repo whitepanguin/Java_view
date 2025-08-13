@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>MQTT Client</title>
+    <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <style>
+    div {
+      width: 100%;
+      height: 100%;
+    }
+    img#cameraView {
+      max-width: 100%;
+      max-height: 100%;
+    }
+  </style>
+</head>
+<body>
+<h2>MQTT Client</h2>
+<div>
+  <img id="cameraView">
+</div>
+<script>
+  const broker = 'ws://localhost:9001'
+  const topic = '/camera/objects'
+  const client = mqtt.connect(broker)
+
+  client.on('connect',()=>{
+    console.log('Connected to broker')
+    client.subscribe(topic, (err)=>{
+      if(err){
+        console.log('에러남!')
+      }
+    })
+  })
+
+  client.on('message', (topic, message)=>{
+    try{
+      const payload = JSON.parse(message.toString())
+      const base64Image = payload.image
+      const img = document.getElementById('cameraView')
+      img.src = `data:image/jpg;base64,${base64Image}`
+    }catch(e){
+      console.log('이미지 전달 실패')
+    }
+  })
+
+  client.on('error', (error)=>{
+    console.error("연결 에러")
+  })
+  client.on('close', (error)=>{
+    console.error("연결 끊어짐")
+  })
+
+</script>
+</body>
+</html>
