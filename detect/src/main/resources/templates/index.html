@@ -1,248 +1,248 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8" />
-    <title>OCR Detect</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <style>
-        :root {
-            --bg: #0b1020;
-            --card: #121830;
-            --muted: #8ea0b5;
-            --text: #eaf1ff;
-            --accent: #6aa8ff;
-            --accent2: #90f0bd;
-            --danger: #ff6b6b;
-            --border: #1f2745;
-            --shadow: 0 10px 30px rgba(0,0,0,0.35);
-            --radius: 14px;
-        }
-        * { box-sizing: border-box; }
-        html, body { height: 100%; }
-        body {
-            margin: 0;
-            font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Apple SD Gothic Neo", "Malgun Gothic", Arial, "Noto Sans KR", "Helvetica Neue";
-            background: radial-gradient(1200px 600px at 10% -10%, rgba(106,168,255,0.25), transparent 50%),
-            radial-gradient(1000px 600px at 110% 0%, rgba(144,240,189,0.18), transparent 45%),
-            var(--bg);
-            color: var(--text);
-            display: grid;
-            place-items: center;
-            padding: 40px 16px;
-        }
-        .wrap {
-            width: min(1100px, 100%);
-            display: grid;
-            grid-template-columns: 1.1fr 1fr;
-            gap: 16px;
-        }
-        @media (max-width: 980px) {
-            .wrap { grid-template-columns: 1fr; }
-        }
-        .card {
-            background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
-            backdrop-filter: blur(6px);
-        }
-        header.card {
-            width: min(1100px, 100%);
-            padding: 20px 22px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 16px;
-        }
-        header h1 {
-            margin: 0;
-            font-weight: 700;
-            letter-spacing: 0.2px;
-            font-size: clamp(18px, 4vw, 22px);
-        }
-        header .hint {
-            color: var(--muted);
-            font-size: 13px;
-        }
+  <meta charset="UTF-8" />
+  <title>OCR Detect</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #121830;
+      --muted: #8ea0b5;
+      --text: #eaf1ff;
+      --accent: #6aa8ff;
+      --accent2: #90f0bd;
+      --danger: #ff6b6b;
+      --border: #1f2745;
+      --shadow: 0 10px 30px rgba(0,0,0,0.35);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Apple SD Gothic Neo", "Malgun Gothic", Arial, "Noto Sans KR", "Helvetica Neue";
+      background: radial-gradient(1200px 600px at 10% -10%, rgba(106,168,255,0.25), transparent 50%),
+                  radial-gradient(1000px 600px at 110% 0%, rgba(144,240,189,0.18), transparent 45%),
+                  var(--bg);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      padding: 40px 16px;
+    }
+    .wrap {
+      width: min(1100px, 100%);
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 980px) {
+      .wrap { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(6px);
+    }
+    header.card {
+      width: min(1100px, 100%);
+      padding: 20px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    header h1 {
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      font-size: clamp(18px, 4vw, 22px);
+    }
+    header .hint {
+      color: var(--muted);
+      font-size: 13px;
+    }
 
-        .pane { padding: 18px; }
+    .pane { padding: 18px; }
 
-        /* 업로드 박스 */
-        .drop {
-            border: 1px dashed #2f3a66;
-            background: linear-gradient(180deg, rgba(26,34,64,0.8), rgba(20,26,50,0.6));
-            border-radius: calc(var(--radius) - 4px);
-            padding: 18px;
-            display: grid;
-            gap: 10px;
-            place-items: center;
-            text-align: center;
-            cursor: pointer;
-            transition: border-color .2s, transform .05s;
-            min-height: 180px;
-        }
-        .drop.dragover {
-            border-color: var(--accent2);
-            transform: scale(1.01);
-        }
-        .drop .big {
-            font-size: 17px;
-            font-weight: 600;
-            letter-spacing: .2px;
-        }
-        .drop .small {
-            color: var(--muted);
-            font-size: 13px;
-        }
-        .drop input {
-            display: none;
-        }
+    /* 업로드 박스 */
+    .drop {
+      border: 1px dashed #2f3a66;
+      background: linear-gradient(180deg, rgba(26,34,64,0.8), rgba(20,26,50,0.6));
+      border-radius: calc(var(--radius) - 4px);
+      padding: 18px;
+      display: grid;
+      gap: 10px;
+      place-items: center;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color .2s, transform .05s;
+      min-height: 180px;
+    }
+    .drop.dragover {
+      border-color: var(--accent2);
+      transform: scale(1.01);
+    }
+    .drop .big {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: .2px;
+    }
+    .drop .small {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .drop input {
+      display: none;
+    }
 
-        .controls {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-top: 10px;
-            flex-wrap: wrap;
-        }
-        button.primary {
-            border: 1px solid #3558a0;
-            background: linear-gradient(180deg, #2a3f7a, #24366a);
-            color: #eaf1ff;
-            padding: 10px 14px;
-            border-radius: 12px;
-            font-weight: 600;
-            letter-spacing: .2px;
-            cursor: pointer;
-            transition: transform .05s ease, filter .2s ease, opacity .2s ease;
-        }
-        button.primary:hover { filter: brightness(1.08); }
-        button.primary:active { transform: translateY(1px); }
-        button.primary:disabled { opacity: .5; cursor: not-allowed; }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+    button.primary {
+      border: 1px solid #3558a0;
+      background: linear-gradient(180deg, #2a3f7a, #24366a);
+      color: #eaf1ff;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 600;
+      letter-spacing: .2px;
+      cursor: pointer;
+      transition: transform .05s ease, filter .2s ease, opacity .2s ease;
+    }
+    button.primary:hover { filter: brightness(1.08); }
+    button.primary:active { transform: translateY(1px); }
+    button.primary:disabled { opacity: .5; cursor: not-allowed; }
 
-        .filename {
-            color: var(--muted);
-            font-size: 13px;
-        }
+    .filename {
+      color: var(--muted);
+      font-size: 13px;
+    }
 
-        .error {
-            color: var(--danger);
-            white-space: pre-wrap;
-            font-size: 13px;
-            margin-top: 6px;
-        }
+    .error {
+      color: var(--danger);
+      white-space: pre-wrap;
+      font-size: 13px;
+      margin-top: 6px;
+    }
 
-        .result-sec { display: grid; gap: 12px; }
-        .subcard {
-            padding: 14px;
-            background: rgba(10,14,28,0.45);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-        }
-        .kv { margin: 0; line-height: 1.6; font-size: 14px; }
-        .kv b { color: #cfe1ff; }
-        .items {
-            margin: 8px 0 0;
-            padding-left: 18px;
-            font-size: 13px;
-            color: var(--muted);
-            max-height: 420px;
-            overflow: auto;
-        }
+    .result-sec { display: grid; gap: 12px; }
+    .subcard {
+      padding: 14px;
+      background: rgba(10,14,28,0.45);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .kv { margin: 0; line-height: 1.6; font-size: 14px; }
+    .kv b { color: #cfe1ff; }
+    .items {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--muted);
+      max-height: 420px;
+      overflow: auto;
+    }
 
-        .preview {
-            border-radius: 12px;
-            overflow: hidden;
-            border: 1px solid var(--border);
-            background: #0f1428;
-        }
-        .preview img { width: 100%; height: auto; display: block; }
+    .preview {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0f1428;
+    }
+    .preview img { width: 100%; height: auto; display: block; }
 
-        /* 하단 큰 이미지 뷰 */
-        .big-view {
-            width: min(1100px, 100%);
-            margin-top: 16px;
-            padding: 16px;
-        }
-        .big-view-inner {
-            display: grid;
-            place-items: center;
-            background: rgba(10,14,28,0.45);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            overflow: hidden;
-        }
-        .big-view-inner img {
-            width: min(1400px, 95vw);
-            max-height: 85vh;
-            height: auto;
-            display: block;
-            object-fit: contain;
-            background: #0f1428;
-        }
+    /* 하단 큰 이미지 뷰 */
+    .big-view {
+      width: min(1100px, 100%);
+      margin-top: 16px;
+      padding: 16px;
+    }
+    .big-view-inner {
+      display: grid;
+      place-items: center;
+      background: rgba(10,14,28,0.45);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .big-view-inner img {
+      width: min(1400px, 95vw);
+      max-height: 85vh;
+      height: auto;
+      display: block;
+      object-fit: contain;
+      background: #0f1428;
+    }
 
-        footer {
-            opacity: .7;
-            font-size: 12px;
-            text-align: center;
-            margin-top: 14px;
-            color: var(--muted);
-        }
-    </style>
+    footer {
+      opacity: .7;
+      font-size: 12px;
+      text-align: center;
+      margin-top: 14px;
+      color: var(--muted);
+    }
+  </style>
 </head>
 <body>
-<header class="card">
+  <header class="card">
     <h1>OCR Detect</h1>
     <div class="hint">이미지 업로드 → 서버 추론 → 결과 텍스트 → (하단) 대형 오버레이 이미지</div>
-</header>
+  </header>
 
-<div class="wrap">
+  <div class="wrap">
     <!-- 왼쪽: 업로드/미리보기 -->
     <section class="card pane">
-        <label class="drop" id="drop">
-            <input id="fileInput" type="file" name="file" accept="image/*" />
-            <div class="big">이미지를 끌어다 놓거나 클릭해서 선택</div>
-            <div class="small">JPG/PNG 등, 최대 10~20MB 권장</div>
+      <label class="drop" id="drop">
+        <input id="fileInput" type="file" name="file" accept="image/*" />
+        <div class="big">이미지를 끌어다 놓거나 클릭해서 선택</div>
+        <div class="small">JPG/PNG 등, 최대 10~20MB 권장</div>
+      </label>
+
+      <div class="controls">
+        <button class="primary" id="btn">서버로 전송</button>
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:#cfe1ff">
+          <input type="checkbox" id="preprocessToggle" />
+          전처리 적용
         </label>
+        <span class="filename" id="fileName">파일을 선택하세요</span>
+      </div>
 
-        <div class="controls">
-            <button class="primary" id="btn">서버로 전송</button>
-            <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:#cfe1ff">
-                <input type="checkbox" id="preprocessToggle" />
-                전처리 적용
-            </label>
-            <span class="filename" id="fileName">파일을 선택하세요</span>
-        </div>
+      <div class="error" id="error" style="display:none;"></div>
 
-        <div class="error" id="error" style="display:none;"></div>
-
-        <div class="subcard preview" id="preview" style="display:none;">
-            <img id="previewImg" alt="preview">
-        </div>
+      <div class="subcard preview" id="preview" style="display:none;">
+        <img id="previewImg" alt="preview">
+      </div>
     </section>
 
     <!-- 오른쪽: 결과(텍스트/신뢰도/아이템) -->
     <section class="card pane result-sec">
-        <div class="subcard">
-            <p class="kv"><b>text:</b> <span id="resText" style="word-break:break-word;"></span></p>
-            <p class="kv"><b>mean_conf:</b> <span id="resConf"></span></p>
-            <div class="kv"><b>items:</b>
-                <ul class="items" id="resItems"></ul>
-            </div>
+      <div class="subcard">
+        <p class="kv"><b>text:</b> <span id="resText" style="word-break:break-word;"></span></p>
+        <p class="kv"><b>mean_conf:</b> <span id="resConf"></span></p>
+        <div class="kv"><b>items:</b>
+          <ul class="items" id="resItems"></ul>
         </div>
+      </div>
     </section>
-</div>
+  </div>
 
-<!-- 하단: 대형 결과 이미지 -->
-<section class="card big-view" id="bigView" style="display:none;">
+  <!-- 하단: 대형 결과 이미지 -->
+  <section class="card big-view" id="bigView" style="display:none;">
     <div class="big-view-inner">
-        <img id="bigImg" alt="overlay-result">
+      <img id="bigImg" alt="overlay-result">
     </div>
-</section>
+  </section>
 
-<footer>Backend: Java 프록시 → FastAPI( /detect ), Front: static HTML</footer>
+  <footer>Backend: Java 프록시 → FastAPI( /detect ), Front: static HTML</footer>
 
-<script>
+  <script>
     // =========================
     // 엔드포인트 설정
     // =========================
@@ -270,89 +270,89 @@
 
     // 드래그 & 드롭 UX
     ["dragenter", "dragover"].forEach(evt => {
-        drop.addEventListener(evt, e => { e.preventDefault(); drop.classList.add("dragover"); });
+      drop.addEventListener(evt, e => { e.preventDefault(); drop.classList.add("dragover"); });
     });
     ["dragleave", "drop"].forEach(evt => {
-        drop.addEventListener(evt, e => { e.preventDefault(); drop.classList.remove("dragover"); });
+      drop.addEventListener(evt, e => { e.preventDefault(); drop.classList.remove("dragover"); });
     });
     drop.addEventListener("drop", e => {
-        const files = e.dataTransfer.files;
-        if (files && files[0]) {
-            fileInput.files = files; // input에 붙여준다
-            updatePreview();
-        }
+      const files = e.dataTransfer.files;
+      if (files && files[0]) {
+        fileInput.files = files; // input에 붙여준다
+        updatePreview();
+      }
     });
     drop.addEventListener("click", () => fileInput.click());
     fileInput.addEventListener("change", updatePreview);
 
     function updatePreview() {
-        errEl.style.display = "none";
-        const f = fileInput.files && fileInput.files[0];
-        fileNameEl.textContent = f ? `선택됨: ${f.name}` : "파일을 선택하세요";
+      errEl.style.display = "none";
+      const f = fileInput.files && fileInput.files[0];
+      fileNameEl.textContent = f ? `선택됨: ${f.name}` : "파일을 선택하세요";
 
-        if (f) {
-            const url = URL.createObjectURL(f);
-            previewImg.src = url;
-            previewBox.style.display = "";
-        } else {
-            previewBox.style.display = "none";
-        }
+      if (f) {
+        const url = URL.createObjectURL(f);
+        previewImg.src = url;
+        previewBox.style.display = "";
+      } else {
+        previewBox.style.display = "none";
+      }
     }
 
     btn.addEventListener("click", async () => {
-        errEl.style.display = "none";
-        if (!fileInput.files || fileInput.files.length === 0) {
-            errEl.textContent = "이미지 파일을 선택하세요.";
-            errEl.style.display = "";
-            return;
+      errEl.style.display = "none";
+      if (!fileInput.files || fileInput.files.length === 0) {
+        errEl.textContent = "이미지 파일을 선택하세요.";
+        errEl.style.display = "";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "전송 중…";
+
+      try {
+        const fd = new FormData();
+        fd.append("file", fileInput.files[0]);
+        fd.append("preprocess", preprocessToggle.checked ? "1" : "0");
+
+        const resp = await fetch(DETECT_URL, { method: "POST", body: fd });
+        if (!resp.ok) {
+          const text = await resp.text().catch(()=> "");
+          throw new Error(`요청 실패 (HTTP ${resp.status})\n${text}`);
+        }
+        const data = await resp.json();
+
+        // 결과 렌더
+        resText.textContent = data?.text ?? "";
+        resConf.textContent = data?.mean_conf ?? "";
+        resItems.innerHTML = "";
+        if (Array.isArray(data?.items)) {
+          for (const it of data.items) {
+            const li = document.createElement("li");
+            li.textContent = `[${JSON.stringify(it.bbox)}] "${it.text}" (conf=${it.conf})`;
+            resItems.appendChild(li);
+          }
         }
 
-        btn.disabled = true;
-        btn.textContent = "전송 중…";
-
-        try {
-            const fd = new FormData();
-            fd.append("file", fileInput.files[0]);
-            fd.append("preprocess", preprocessToggle.checked ? "1" : "0");
-
-            const resp = await fetch(DETECT_URL, { method: "POST", body: fd });
-            if (!resp.ok) {
-                const text = await resp.text().catch(()=> "");
-                throw new Error(`요청 실패 (HTTP ${resp.status})\n${text}`);
-            }
-            const data = await resp.json();
-
-            // 결과 렌더
-            resText.textContent = data?.text ?? "";
-            resConf.textContent = data?.mean_conf ?? "";
-            resItems.innerHTML = "";
-            if (Array.isArray(data?.items)) {
-                for (const it of data.items) {
-                    const li = document.createElement("li");
-                    li.textContent = `[${JSON.stringify(it.bbox)}] "${it.text}" (conf=${it.conf})`;
-                    resItems.appendChild(li);
-                }
-            }
-
-            // 하단 대형 이미지
-            if (data?.image) {
-                bigImg.src = `data:image/jpeg;base64,${data.image}`;
-                bigView.style.display = "";
-                // 스크롤로 아래 큰 이미지가 보이도록
-                setTimeout(() => {
-                    bigView.scrollIntoView({ behavior: "smooth", block: "start" });
-                }, 50);
-            } else {
-                bigView.style.display = "none";
-            }
-        } catch (err) {
-            errEl.textContent = (err && err.message) ? err.message : String(err);
-            errEl.style.display = "";
-        } finally {
-            btn.disabled = false;
-            btn.textContent = "서버로 전송";
+        // 하단 대형 이미지
+        if (data?.image) {
+          bigImg.src = `data:image/jpeg;base64,${data.image}`;
+          bigView.style.display = "";
+          // 스크롤로 아래 큰 이미지가 보이도록
+          setTimeout(() => {
+            bigView.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 50);
+        } else {
+          bigView.style.display = "none";
         }
+      } catch (err) {
+        errEl.textContent = (err && err.message) ? err.message : String(err);
+        errEl.style.display = "";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "서버로 전송";
+      }
     });
-</script>
+  </script>
 </body>
 </html>
