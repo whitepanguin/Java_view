@@ -11,15 +11,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 public class RestResultController {
-
     private final RestClient restClient;
-
-    public RestResultController(RestClient restClient) {
-        this.restClient = restClient;
-    }
-
-    @GetMapping("/ping")
-    public String ping() { return "pong"; }
+    public RestResultController(RestClient restClient) { this.restClient = restClient; }
 
     @PostMapping(
             value = "/java_service",
@@ -28,8 +21,8 @@ public class RestResultController {
     )
     public ResponseEntity<String> serviceRequest(
             @RequestPart("file") MultipartFile file,
-            @RequestParam("message") String message,
-            @RequestParam(value = "preprocess", required = false, defaultValue = "false") boolean preprocess
+            @RequestParam(value = "progress_id", required = false) String progressId,
+            @RequestParam(value = "preprocess", required = false, defaultValue = "0") String preprocess // ✅ 추가
     ) {
         try {
             ByteArrayResource filePart = new ByteArrayResource(file.getBytes()) {
@@ -39,27 +32,29 @@ public class RestResultController {
             };
 
             MultiValueMap<String, Object> parts = new LinkedMultiValueMap<>();
-            parts.add("message", message);
             parts.add("file", filePart);
-            parts.add("preprocess", String.valueOf(preprocess));
+            if (progressId != null && !progressId.isBlank()) {
+                parts.add("progress_id", progressId);
+            }
+            // ✅ 전처리 플래그 전달
+            parts.add("preprocess", preprocess);
 
             var resp = restClient.post()
-                    .uri("/detect")   // FastAPI 엔드포인트
+                    .uri("/detect")
                     .contentType(MediaType.MULTIPART_FORM_DATA)
                     .body(parts)
                     .retrieve()
                     .toEntity(String.class);
 
-            return ResponseEntity
-                    .status(resp.getStatusCode())
+            return ResponseEntity.status(resp.getStatusCode())
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(resp.getBody());
 
         } catch (Exception e) {
-            return ResponseEntity
-                    .status(500)
+            return ResponseEntity.status(500)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body("{\"error\":\"" + e.getMessage().replace("\"","\\\"") + "\"}");
         }
     }
+
 }

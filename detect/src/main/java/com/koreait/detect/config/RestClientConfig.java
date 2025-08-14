@@ -10,7 +10,7 @@ public class RestClientConfig {
     @Bean
     public RestClient restClient() {
         return RestClient.builder()
-                .baseUrl("http://localhost:8001")
+                .baseUrl("http://localhost:8000")
                 .build();
     }
 }
